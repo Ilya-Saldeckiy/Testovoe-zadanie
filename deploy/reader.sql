@@ -1,0 +1,4 @@
+\getenv pass READER_PASSWORD
+CREATE ROLE order_reader LOGIN PASSWORD :'pass';
+GRANT USAGE ON SCHEMA public TO order_reader;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO order_reader;

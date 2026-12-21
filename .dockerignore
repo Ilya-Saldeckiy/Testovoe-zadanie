@@ -1,0 +1,11 @@
+**
+!backend/
+!backend/app/**
+!backend/migrations/**
+!backend/alembic.ini
+!backend/requirements.txt
+!materials/
+!materials/order.json
+!materials/positions.csv
+!materials/invoice-demo.pdf
+**/__pycache__
