@@ -2,7 +2,7 @@
 
 Прототип показывает, как торговая компания обрабатывает заявку № 853933. Покупатель видит текущий этап, раскрывает реквизиты, сравнивает свой запрос с предложением поставщика и скачивает учебный PDF. Регистрация не требуется.
 
-**Статус публикации.** Стенд проверен локально. Публичного HTTPS-адреса демо пока нет. [Исходный код на GitHub](https://github.com/Ilya-Saldeckiy/Testovoe-zadanie). Инструкция для VPS приведена ниже.
+[Открыть демо](https://p01--frontend--5y2fnz245dhj.code.run/) · [Исходный код на GitHub](https://github.com/Ilya-Saldeckiy/Testovoe-zadanie)
 
 ## Запуск
 
@@ -173,6 +173,26 @@ npx playwright test
 ```
 
 [CI](.github/workflows/ci.yml) выполняет серверные и клиентские проверки в двух заданиях. E2E использует собранный стек, сетевой отказ воспроизводится перехватом запроса.
+
+## Публикация на Northflank
+
+1. Подключите GitHub и создайте в одном проекте PostgreSQL 16 с TLS и двумя сервисами типа Combined из ветки `main`. Для БД выберите Private.
+2. Для сервиса `api` укажите контекст `/`, Dockerfile `/backend/Dockerfile`, один экземпляр и приватный HTTP-порт 8000. Добавьте секрет `DATABASE_URL` в Runtime variables. Возьмите внутренний POSTGRES_URI из настроек БД, замените схему на `postgresql+asyncpg://`, а параметр `sslmode=require` на `ssl=require`. Не сохраняйте строку подключения в Git.
+3. В Docker runtime выберите Custom entrypoint & command. Введите `sh -c` в поле entrypoint и следующую команду целиком, включая одинарные кавычки, в поле command.
+
+```sh
+'alembic upgrade head && python -m app.seed && exec uvicorn app.main:app --host 0.0.0.0 --port 8000'
+```
+
+4. Для проверки готовности API используйте HTTP GET `/ready`, для проверки процесса — `/health`. В этом демо миграции и API используют одну учётную запись БД. Разделение ролей через deploy/reader.sql относится к Compose.
+5. Для сервиса `frontend` выберите контекст `/frontend`, Dockerfile `/frontend/Dockerfile`, стандартную команду и публичный HTTP-порт 8080 с проверкой готовности на `/`. Caddy обращается к `api:8000` по внутренней сети. HTTPS обеспечивает Northflank.
+6. Скопируйте публичную ссылку frontend и проверьте её без входа. Для повторной проверки из каталога frontend после установки зависимостей и Chromium выполните
+
+```sh
+BASE_URL=https://p01--frontend--5y2fnz245dhj.code.run npx playwright test
+```
+
+При повторном развёртывании подставьте адрес нового сервиса.
 
 ## Публикация на VPS
 
